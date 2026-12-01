@@ -1,0 +1,512 @@
+% All illustrations are native PDFs and require no external conversion.
+\newcommand{\DoNotLoadEpstopdf}{}
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,graphicx}
+\usepackage{fancyvrb,xcolor,float}
+\usepackage[colorlinks=true,linkcolor=blue!40!black,citecolor=blue!40!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[capitalize,nameinlink]{cleveref}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\crefname{proposition}{proposition}{propositions}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\F}{\mathbb F}
+\newcommand{\OO}{\mathcal O_N}
+\newcommand{\PP}{\mathfrak P}
+\newcommand{\Nm}{\operatorname{Nm}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\qbinom}[2]{\genfrac{[}{]}{0pt}{}{#1}{#2}_{2}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\M}[1]{\csname dgMetric#1\endcsname}
+\DeclareRobustCommand{\lean}[1]{\nolinkurl{#1}}
+\DeclareRobustCommand{\repofile}[1]{\nolinkurl{#1}}
+\input{generated_macros.tex}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1em}
+\raggedbottom
+\renewcommand{\topfraction}{.90}
+\renewcommand{\bottomfraction}{.80}
+\renewcommand{\textfraction}{.08}
+\renewcommand{\floatpagefraction}{.74}
+\title{Concrete De-Galaxification, Arakelov--Plücker Certificates, and Machine-Checked Exterior Slope Bounds for Cyclotomic Module Lattices}
+\author{\M{Author}}
+\date{\M{Date}}
+\hypersetup{pdftitle={Concrete De-Galaxification, Arakelov–Plücker Certificates, and Machine-Checked Exterior Slope Bounds for Cyclotomic Module Lattices},pdfauthor={\M{Author}}}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A cyclotomic module lattice has a canonical filtration by slope. We study the cost of obtaining a certificate for this filtration, and the degrees of lines in the exterior powers used to certify it. A direct classical rank-two routine satisfies both of its exact output checks on \M{Contracts} test inputs through ring degree \(n=\M{Degree}\). At that degree the median field factor is \(\M{Alpha}\), against a scalar theoretical comparator of \(\M{Theory}\). Field-valued Plücker multipliers give a product bound, and an adaptive ramified-prime tree certifies a random small NTRU module at exponent one with \M{LeafCount} leaves. Per leaf the symmetric trace-matrix entry count falls by \(\M{Comp}\) relative to a published sufficient exponent. On planted degree-\M{RecoveryHigh} inputs, fixed-block exterior reduction recovers \M{BigWedge} lines and base reduction recovers \M{BigBase}. Over the integers we prove the polygon upper bound for every bivector and every six-dimensional trivector, and exhibit strict inequality for the best line at a nonvertex. The Lean library audits \M{Kernel} kernel declarations. This work does not break ML-KEM, ML-DSA, Falcon, or cryptographic-scale NTRU. The published high-exponent construction uses quantum Gaussian sampling. The finite experiments and the analytic cap on linear shaping leave the complexity of other classical methods open.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+A short submodule can be easy to verify after it has been found. Certifying that every competing submodule has smaller slope is a different task. A direct list of competitors is infinite. The Harder--Narasimhan polygon replaces that list with an envelope of degrees by rank. A form on a Weyl module can bound a point on the envelope if its value is controlled on the flag vectors representing submodules. Our experiments ask how small this form and its verification can be. Our exterior theorems ask how much is lost when one bounds all lines of the ambient representation, including lines that represent no flag.
+
+Anthropic's four-paper lattice suite supplies the starting point. Its first paper gives quasi-polynomial quantum algorithms for structured lattice problems. For bounded module rank, power-of-two cyclotomic rings and rational inner products, module semistability belongs to \(\mathbf{NP}\cap\mathbf{coNP}\) \cite[Corollary~24.9]{P1}. Papers two and three relate search lattice problems to SIS and LWE, and study the quantum equivalence with SIVP at small noise rates \cite{P2,P3}. The fourth gives classical public-key encryption from a near-linear-factor GapSVP assumption through decision LWE with exponential modulus. Its Remark~7.17 identifies a further implication conditional on multiplicativity of the minimum normalized determinant under tensor product \cite{P4}. This is one motivation for including small, independently checkable tensor examples. The distinction between a reduction, a witness and a practical solver also matters in the earlier work on LWE, module lattices and lattice isomorphism \cite{Reg09,Pei09,LS15,DvW22}.
+
+\paragraph{Two costs in the first paper.}
+Write \(n=2N\) for the degree of the power-of-two cyclotomic ring and let the free module rank over its real subring be \(\delta=2k\). The rank-two oracle of Definition~17.7 can descend a tower of real subfields. The comparator used throughout our benchmarks is
+\[
+                 \Theta_0(N)^4=(17N\sqrt{\log(2N^2)})^4 .
+\]
+Remark~23.8 asks for uniform control of expected rank-two running time, conditionally on the past, on inputs of bounded bit size. A second cost comes from the degrees of representations needed to construct witnesses. Remark~23.9 gives a bootstrap exponent \(D\ge 2kn^{52}\). Corollary~25.17 gives a separate \emph{existence} bound on a certificate exponent. Taking \(\eta=1/(4N)\) in its sufficient condition gives
+\[
+       m_{\rm suff}=\left\lceil 12\delta^2 N\log(8\delta N^2)\right\rceil .
+\]
+These bounds address different operations. A small accepted witness helps the verifier regardless of how long the search for it took \cite{P1}.
+
+\paragraph{Contributions.}
+(i) We measure a direct rank-two procedure using the full rank of the circular-unit logarithm lattice and an exact congruence check for positivity (\cref{sec:positivity,sec:ranktwo}).
+(ii) We replace the single upper multiplier in the polygon certificate by a totally positive field element, and prove weak duality with its arithmetic hypothesis explicit (\cref{sec:cert}).
+(iii) We combine local projective directions and full real-subring basis changes to certify every cyclotomic line of a specific small NTRU module (\cref{sec:tree}).
+(iv) We quantify what linear Plücker shaping can do at fixed block size, and derive its spectral limit (\cref{sec:bkz}).
+(v) We prove unconditional exterior-line upper bounds over \(\Z\) by constructing the integral support in the proof. The distinction between a line and the maximal slope is sharp even in a six-dimensional example (\cref{sec:exterior}). Lean checks the mathematical implications and the exported small instances. Timing data and the exploratory conjecture audits are experimental measurements.
+
+\paragraph{Security and complexity scope.}
+This work does not break ML-KEM, ML-DSA, Falcon, or cryptographic-scale NTRU. Degree \(256\) occurs in both NIST module-lattice standards \cite{FIPS203,FIPS204}. Our experiment at this degree uses rank-two test metrics, with a form or a submodule as output. It does not implement key recovery at those parameters. Our recovery experiment uses planted lines and bounded tours at smaller degrees. The symmetric spectrum of the shaping quadric imposes an unconditional bound within that class of transformations. No complexity lower bound for all classical algorithms follows. The quantum Gaussian sampler in Paper~1 is an ingredient of that specific high-exponent algorithm. A classical substitute with comparable guarantees remains an open question.
+
+\section{Real cyclotomic coordinates and exact positivity}\label{sec:positivity}
+
+Let \(\zeta=\zeta_{4N}\), \(R=\Z[\zeta]\), \(E_N=\Q(\zeta+\zeta^{-1})\) and \(\OO=\Z[\zeta+\zeta^{-1}]\), where \(N\) is a power of two. We normalize trace by \(N^{-1}\). Put \(\theta_0=1\) and \(\theta_j=\zeta^j+\zeta^{-j}\) for \(0<j<N\). In the doubled-cosine notation \(c_j=\zeta^j+\zeta^{-j}\), one has \(c_0=2\), \(c_{-j}=c_j\), \(c_N=0\), \(c_{j+2N}=-c_j\) and
+\[
+                         c_i c_j=c_{i+j}+c_{i-j}.
+\]
+This convention at zero matters. Summing the real embeddings of the products gives the normalized trace Gram matrix \(\operatorname{diag}(1,2,\ldots,2)\). Denominators in the field use a single rational scale for the coefficients in this basis.
+
+\paragraph{Degree convention.}
+In the power basis of \(R\) use the coefficient scalar product \(\langle\,,\,\rangle\). It is invariant under simultaneous multiplication by \(\zeta\). Replacing each \(R\)-basis vector \(b\) by \(b,\zeta b\) gives a free \(\OO\)-basis of twice the rank. The metric recovered from trace duality is
+\[
+ h(x,y)=\langle x,y\rangle+
+                \tfrac12\sum_{j=1}^{N-1}\langle\theta_jx,y\rangle\,\theta_j .
+\]
+Indeed its normalized trace against \(\theta_i\) is \(\langle\theta_i x,y\rangle\). For an \(\OO\)-lattice \(W\) of rank \(g\) let \(G_{\Z}(W)\) be the Gram matrix on a full integral basis with this trace metric. We use
+\begin{equation}\label{eq:det}
+  r_W=2^{-g(N-1)}\det G_{\Z}(W),\qquad
+  \widehat{\deg}W=-\frac{\log r_W}{2N},\qquad
+  \mu(W)=\widehat{\deg}W/g .
+\end{equation}
+For a free frame, diagonalizing the trace operation by the place evaluation matrix shows that \(r_W\) is the product of the place Gram determinants. Changing an integral basis by a sublattice of index \(j\) multiplies its determinant by \(j^2\). Thus the same convention records the index on a nonprimitive frame. The canonical polygon \(p_U\) is the least concave majorant of \((g,d_U(g))\), where \(d_U(g)\) is the supremum of degrees of saturated sublattices of rank \(g\), with \(d_U(0)=0\). At a nonvertex it can be strictly larger than \(d_U(g)\). These conventions are the negative-logarithmic versions of the covolume filtration \cite{Stu76,Gra84}.
+
+\begin{lemma}[Signed squares]\label{lem:sos}
+For real symmetric \(B\), let \(e_{ij}=1\) for \(B_{ij}\ge0\) and \(-1\) otherwise, and put \(b_i=B_{ii}-\sum_{j\ne i}|B_{ij}|\). Then
+\[
+   y^\top By=\sum_i b_i y_i^2+
+                \tfrac12\sum_i\sum_{j\ne i}|B_{ij}|(y_i+e_{ij}y_j)^2 .
+\]
+\end{lemma}
+\begin{proof}
+In the double sum the mixed term has coefficient \(|B_{ij}|e_{ij}=B_{ij}\) for each ordered pair. The two pure-square sums coincide after interchanging \(i\) and \(j\), since \(B\) is symmetric and \(e_{ij}^2=1\). Their sum restores the off-diagonal absolute row sum subtracted from \(B_{ii}\). If every \(b_i\ge0\), each term on the right is nonnegative. If every \(b_i>0\), a nonzero coordinate of \(y\) contributes a positive first term. This is \lean{diagDom_sos}.
+\end{proof}
+
+\begin{proposition}[Integer congruence certificate]\label{prop:congruence}
+Let \(A\) be rational symmetric, \(D>0\) with \(A_{\Z}=DA\) integral, and \(M\) integer lower triangular with positive diagonal. If \(M A_{\Z}M^\top\) has strictly positive margins \(b_i\) in \cref{lem:sos}, then \(A\) is positive definite. Weak margins imply positive semidefiniteness.
+\end{proposition}
+\begin{proof}
+The triangular determinant of \(M\) is positive. Given \(x\ne0\), write \(x=M^\top y\), where \(y\ne0\). Then \(D x^\top A x=y^\top M A_{\Z}M^\top y\). The signed-square bound and \(D>0\) give the result, including the weak case. In \lean{fast_exact_pd_sound} the margin tests take place over \(\Z\) and the conclusion uses real positive definiteness. Computing a proposed \(M\) can use floating-point triangular whitening. The final products, symmetry and row comparisons use exact integers. Dense verification costs \(O(d^3)\) arithmetic operations for order \(d\). Coefficient lengths and fallback factorizations matter for bit complexity.
+\end{proof}
+
+\begin{proposition}[Trace detects all real places]\label{prop:trace}
+Let \(\Theta_{vj}=\sigma_v(\theta_j)\), or more generally let \(\Theta\) be any invertible real evaluation matrix. For symmetric forms \(F_v\), define
+\[
+ B_{(a,j),(b,l)}=\frac1N\sum_v\Theta_{vj}\Theta_{vl}(F_v)_{ab}.
+\]
+Then \(B\succeq0\) if and only if each \(F_v\succeq0\). The same equivalence holds for positive definiteness.
+\end{proposition}
+\begin{proof}
+Set \(y_v(a)=\sum_j\Theta_{vj}x_{aj}\). Distributing both sums gives \(x^\top Bx=N^{-1}\sum_v y_v^\top F_v y_v\). For each \(a\), multiplication by \(\Theta\) is bijective. Thus a vector supported at a single place is in the image, and \(x\ne0\) gives a nonzero vector at some place. These two facts prove both directions for each sign. Lean checks \lean{traceForm_posDef_iff} and \lean{traceForm_posSemidef_iff}. This congruence is why a compiler can check a rational matrix of order \(gN\) in place of \(N\) algebraic-real inequalities.
+\end{proof}
+
+\begin{table}[tbp]\centering\small
+\caption{Primitive timings in milliseconds, measured independently of the end-to-end solver. The norm column counts output bits.}\label{tab:micro}
+\begin{tabular}{rrrrrrr}\toprule
+\(N\)&Order&Unit log rank&Unit setup&Norm time&Norm bits&PD time\\\midrule
+\rowsPrimitives\bottomrule\end{tabular}
+\end{table}
+
+At \(N=\M{Places}\) the real trace matrix has order \(\M{Degree}\). Checking its positivity took \(\M{PD}\) milliseconds in the primitive benchmark of \cref{tab:micro}.
+
+\section{A direct rank-two oracle through ring degree \M{Degree}}\label{sec:ranktwo}
+
+The test metric \(G_{r,t}\) has entries \(G_{11}=r,\ G_{12}=-rt,\ G_{22}=rt^2+1/r\) and determinant one. A planted instance takes \(t\) close to a short numerator--denominator relation in \(E_N\). The complementary family stresses the form-producing branch. For \(E_\kappa=\exp(2\kappa)\), one admissible output is a saturated line \(W\) with \(r_W^2 E_\kappa^{2N}<r_U\). By \cref{eq:det} this is exactly \(\widehat{\deg}W>\mu(U)+\kappa\). Another is an integral form \(h\) with
+\[
+                 \tfrac13G\preceq h\preceq E_\kappa\alpha G .
+\]
+The lower bound enforces positivity. The empirical scalar factor is the accepted upper multiplier divided by \(E_\kappa\) in this normalization. In the field version \(h_v\preceq E_\kappa\sigma_v(\gamma)G_v\), where \(\gamma\) is totally positive. The reported geometric-mean factor is \(\alpha_{\rm Ar}=\Nm(\gamma)^{1/N}\). Only the scalar comparator is a worst-place guarantee. Factors below unity are possible because \(E_\kappa\) is already included in the inequality.
+
+\paragraph{The direct computation.}
+Size reduction chooses an algebraic integer in Chebyshev coordinates and subtracts a multiple of one column from the other. Swaps and inverse unit scalings maintain a unimodular basis with exact field entries. If a coordinate line in the reduced basis gives the strict rational determinant test, the routine returns it in the input coordinates. Otherwise it seeks an integral form. The small-degree routine uses placewise spectral estimates, semidefinite optimization and dual sums of squares to propose such a form. The larger-degree strategy uses the reduced lattice of dual functionals in its \texttt{nist\_unit\_dual\_sos} branch. Rationalization is followed by the lower and upper trace-matrix checks. A change in a numerical optimizer can change which witness is found without changing what an accepted witness proves.
+
+\paragraph{Balancing and norm computation.}
+For \(a=2j+1\), \(1\le j<N\), use the circular units
+\[
+             \xi_{2j+1}=1+\sum_{i=1}^{j}\theta_i
+                 =\frac{\zeta^{(2j+1)/2}-\zeta^{-(2j+1)/2}}
+                         {\zeta^{1/2}-\zeta^{-1/2}}.
+\]
+The identity is a finite geometric series. Since \(a\) is prime to the conductor, the numerator and denominator of the cyclotomic quotient define the same ideal. Their quotient is a unit. The logarithms of the absolute conjugates lie in the trace-zero hyperplane. Circular units span a finite-index subgroup of the units modulo torsion in this setting \cite{Sin78,Was97}. The balancing routine approximates the target logarithmic vector using these columns, rounds exponents, then multiplies the units and their inverses exactly. The rounding step uses only the logarithmic rank of this subgroup. To compute the norm at a quadratic tower step, multiply an element by its image under the nontrivial relative automorphism. The product lies in the previous subfield. Repeating reaches \(\Q\) in \(\log_2 N\) steps. Each step still includes field arithmetic on growing integers.
+
+\begin{table}[tbp]\centering\small
+\caption{Direct and tower solvers on matched Phase 1 inputs where both ran. Times are means in milliseconds. Factors are for returned forms. Calls count recursive descendants.}\label{tab:legacy}
+\begin{tabular}{rlrrrrrr}\toprule
+\(N\)&Solver&Verified&Time&Semistable&Median \(\alpha\)&Max \(\alpha\)&Calls\\\midrule
+\rowsLegacy\bottomrule\end{tabular}
+\end{table}
+
+\begin{table}[tbp]\centering\small
+\caption{Full-unit run. The planted and form columns count accepted outputs, times pool both families (seconds), and the last four columns summarize the semistable forms.}\label{tab:large}
+\begin{tabular}{rrrrrrrrr}\toprule
+\(N\)&Planted&Form&Median s&Max s&Med.\ scalar&Max scalar&Med.\ field&Max field\\\midrule
+\rowsLarge\bottomrule\end{tabular}
+\end{table}
+
+\begin{figure}[tbp]\centering
+\includegraphics[width=\linewidth]{figures/fig1_rank_two_nist.pdf}
+\caption{Approximation and time answer different questions. The tower series ends at its measured degree. The open point marks the largest field factor at the final degree. The lower-right bars compare timings on the same high-skew inputs.}\label{fig:rank}
+\end{figure}
+
+\Cref{tab:legacy,tab:large,fig:rank} separate the small-degree tower comparator from the larger full-unit tests. At \(N=\M{Places}\), the full-unit run takes \M{Seconds} seconds at the median over both input families. The field-factor median and maximum are \M{Alpha} and \M{Worst}. The theoretical comparator divided by the \emph{largest} observed field factor is \(\M{Advantage}\). This compares a worst-case scalar envelope with a measured geometric mean. It neither estimates the distribution of the worst input nor removes the placewise condition in the scalar contract. The scalar result on the same forms is shown separately.
+
+\begin{table}[tbp]\centering\small
+\caption{Paired semistable unit-balancer runs. The factors are maxima, run times are medians in milliseconds, and the last column divides partial by full run time.}\label{tab:units}
+\begin{tabular}{rrrrrrrr}\toprule
+\(N\)&Skew \(r\)&Partial scalar&Full scalar&Full field&Partial ms&Full ms&Time ratio\\\midrule
+\rowsUnits\bottomrule\end{tabular}
+\end{table}
+
+\paragraph{What would settle Remark~23.8?}
+\Cref{tab:units} isolates one source of the speedup on paired inputs. The exact checks in \cref{tab:micro} isolate another. Neither supplies a distribution-independent upper bound on the search for a good integral form. In particular, the dual search works in a classical lattice of dimension \(2N\). Controlling its running time, its quality and the sizes of the intermediate coefficients on every permitted input would be necessary for a uniform polynomial-time oracle. We establish concrete feasibility on the recorded input families through the stated degree.
+\section{Field multipliers and ramified localization}\label{sec:cert}
+
+Fix a rank \(g\) and exponent \(m\ge1\). A frame spanning \(W\) yields a Plücker vector and hence a flag vector in the rectangular Weyl module of shape \(m\omega_g\). It is homogeneous of degree \(gm\) in the underlying vectors, and its metric degree is \(m\widehat{\deg}W\), with the coefficient ideal taken into account. Quadratic relations in the straightened Plücker coordinates vanish on all such vectors. Consequently one can modify a form by a linear combination of these relations without affecting its value on a legitimate flag. The ambient matrix can become easier to dominate.
+
+\begin{theorem}[Field-multiplier weak duality]\label{thm:dual}
+Let \(T_v,\phi_v,Q_v\) be symmetric forms, \(\gamma_v>0\), \(\phi_v\succ0\), and \(\gamma_vT_v+Q_v-\phi_v\succeq0\). Suppose the place vectors \(p_v\) satisfy \(Q_v[p_v]=0,\ T_v[p_v]>0\). Let \(a>0\) satisfy the arithmetic inequality \(a^{-2}\le\prod_v\phi_v[p_v]\), with \(B[x]=x^\top Bx\). Then
+\[
+ a^{-2}\le\Big(\prod_v\gamma_v\Big)\prod_v T_v[p_v],
+ \qquad
+ 2m\widehat{\deg}W\le N^{-1}\log\Big(\prod_v\gamma_v\Big)
+\]
+when \(m\widehat{\deg}W=-N^{-1}\log a-(2N)^{-1}\sum_v\log T_v[p_v]\).
+\end{theorem}
+\begin{proof}
+Evaluation of the positive semidefinite difference at the flag gives \(0\le\phi_v[p_v]\le\gamma_v T_v[p_v]\). Multiplication preserves the inequalities because all factors are nonnegative. Taking logarithms is legitimate since \(a>0\) and the right-hand factors are positive. Substitution of the degree formula gives the second assertion. For embeddings \(\gamma_v=\sigma_v(\gamma)\) the product is the field norm. The formal implications are \lean{arakelov_plucker_weak_duality_mul} and \lean{arakelov_plucker_weak_duality_log}. For the importance of the sign condition, take two places, \(\phi_v[p_v]=-2\), upper values one, and \(a=1/2\). Both upper comparisons and the arithmetic lower bound hold, but \(4>1\). Lean checks this example in \lean{weak_duality_missing_sign}.
+\end{proof}
+
+For integral flag coordinates over the quadratic ring a positive integral value has positive integer norm, hence norm at least one. Clearing a fractional ideal introduces the index recorded by \(a\). The abstract theorem factors out this arithmetic step. In particular a general family indexed by real places is not by itself a construction of the coefficient ideal in every number field. The seed certificate below proves the necessary integer norm bound in its particular quadratic algebra.
+
+\paragraph{Comparing searches on identical inputs.}
+Scalar synthesis pays for the worst real place, while a feasible field multiplier charges the arithmetic mean of the logarithms. The exact inequalities in \cref{thm:dual} are the acceptance criterion under either choice. Preconditioning uses shears, unit scalings and basis exchanges over \(\OO\), with exact unimodularity checks. These changes of basis affect the rounding error. \Cref{tab:gaps} uses the same seed in every column. On these high-skew examples the Phase 2 winner can already use the zero quadric. For the hexagonal lattice the normalized ideal limiting gap is \(\frac14\log(3/4)\). The field certificate at \(m=2\) gives \(\M{Hex}\) to the displayed precision and a strict rationally certified upper bound. Rounded equality with the limiting gap does not certify exact attainment of that limit by this form. For the generic rank-two input at \(N=4,m=4\), the accepted gap \(\M{Generic}\) falls below \((\log2)/(2N)=\M{Cutoff}\) to the displayed precision. A single polygon test and a full filtration test have separate predicates.
+
+\begin{table}[tbp]\centering\small
+\caption{Matched \(n=16,m=2\) trials. The last two columns divide the global gap by the indicated new gap.}\label{tab:gaps}
+\begin{tabular}{rrrrrrr}\toprule
+\(q\)&Seed&Global&Jacobi/scalar&Field&Global/scalar&Global/field\\\midrule
+\rowsGaps\bottomrule\end{tabular}
+\end{table}
+
+\paragraph{From points to a polygon.}
+Suppose a candidate chain gives a lower hull \(p_{\mathcal W}\), and certificates bound each true rank degree by \(p_{\mathcal W}+\eta\). The true concave hull majorizes the candidate rank-degree points. Conversely, adding a constant preserves concavity, so \(p_{\mathcal W}+\eta\) is a competing majorant for the true points. The defining minimalities give \(p_{\mathcal W}\le p_U\le p_{\mathcal W}+\eta\) (\lean{polygon_soundness}). A drop \(2p_U(g)-p_U(g-1)-p_U(g+1)>2\eta\) makes \(g\) a strict corner of the candidate. A least concave majorant cannot have a strict corner at an unconstrained rank, since moving that value slightly down preserves the two neighboring inequalities. This proves the isolation mechanism in \lean{vertex_isolation}. The general filtration interface calls for the rank, degree and index laws of its module model in addition to these real inequalities.
+
+\subsection{Primitive lines at the ramified prime}\label{sec:tree}
+
+Let \(\pi=1-\zeta\) and \(\PP=(\pi)\). Multiplication by \(\zeta\) induces the identity on \(\Lambda/\pi\Lambda\), since \(\zeta x-x=-\pi x\). Every additive subgroup of the quotient therefore has a \(\zeta\)-invariant preimage (\lean{ramified_prime_subspace_invariant}). When the residue field is \(\F_2\), it acts by the two possible scalars on any additive subgroup. For a free module of rank \(k\) the number of proper, nonzero elementary directions is
+\[
+ S(k)=\sum_{i=1}^{k-1}\qbinom{k}{i},\qquad
+ \qbinom{k}{i}=\qbinom{k-1}{i-1}+2^i\qbinom{k-1}{i}.
+\]
+This recurrence counts subspaces according to their relation to a fixed line, with \(\qbinom{0}{0}=1\). Passing from rank \(2k\) over the real residue field to rank \(k\) over the cyclotomic residue field gives \(65\) versus \(3\) at \(k=2\). At \(k=5\) the counts are \M{CountBig} and \M{CountSmall}, a ratio of \(\M{Reduction}\) to two decimals (\lean{rank_five_reduction_factor}). This is an illustrative module rank. The standardized ML-KEM ranks are \(2,3,4\) \cite{FIPS203}.
+
+\begin{proposition}[Tree cover]\label{prop:tree}
+In a free rank-two module, cover the primitive directions modulo \(\pi\) by the three lines of \(\F_2^2\). At each forward node of positive depth retain its two children that can contain a parent-primitive line. If the same parent degree bound holds throughout every leaf of a finite such tree, it holds on every primitive line.
+\end{proposition}
+\begin{proof}
+At the root a nonzero residue is \((1,0),(0,1)\), or \((1,1)\). The corresponding preimages have ordered bases \((u,\pi v),(v,\pi u),(u+v,\pi v)\). More generally at a node with basis \((u,\pi^t v)\) and \(t>0\), the direction of its second basis vector alone pulls back into \(\pi\Lambda\). If a primitive vector lies in the node, its first coordinate is a unit modulo \(\pi\). Its second coefficient has residue zero or one, giving the children with bases
+\[
+ (u,\pi^{t+1}v), \qquad (u+\pi^t v,\pi^{t+1}v).
+\]
+For a pair of collinear module vectors the same residue choice works for both, by reducing their zero two-by-two determinant and cancelling the first residue. Induction from the leaves proves \lean{padic_tree_soundness}. A submodule inside \(\pi\Lambda\) can be pulled back by division by \(\pi\). Multiplication by \(\pi\) is injective and division raises degree under the principal index law (\lean{ramified_principal_div}). In the concrete module the integer volume drops under division, so descent terminates. This extends the bound to every line.
+\end{proof}
+
+In \(\Z[\zeta_8]\) the real prime extends to \(\PP^2\). Modulo \(\pi^2\) one obtains the dual numbers \(\F_2[\varepsilon]/(\varepsilon^2)\). A free line over this local ring has a generator with a unit coordinate. Normalize the first coordinate to one when it is a unit. In the remaining case normalize the second to one and take the first coefficient in the maximal ideal. There are four lines of the first kind and two of the second. Lean checks the ideal equality and projective count in \lean{uniformizer_square_ideal} and \lean{six_second_lines}. The covering argument constrains the submodule in the original lattice. Once the submodule has been determined, every unimodular \(\GL_4(\mathcal O_2)\) basis change in it preserves the degree being bounded. The proof records the change and its inverse and transports the leaf bound back to the parent.
+
+\paragraph{An obstruction visible in the real residue space.}
+For seed 910 the real-prime experiment clears \M{Legacy}. The real-prime search uses an even unimodular form, denoted \(E_8(\mathcal O_2)\) in the campaign report. Its reduction is a symplectic form on four binary coordinates. Of the planes in that space, \(15\) are totally isotropic. To count them, choose a nonzero vector and a second independent vector in its orthogonal complement. Dividing by the number of ordered bases of a plane gives \(15(8-2)/6=15\). There are \(35\) planes in all. The other \(\M{Missed}\) are nonsingular symplectic planes. Together with all lines and hyperplanes, the isotropic planes give the observed clearing count for this divided-pullback certificate. Changing to a tree on cyclotomic lines permits another form on each branch. A failed real-prime test leaves its direction undecided.
+
+\begin{figure}[tbp]\centering
+\includegraphics[width=\linewidth]{figures/fig2_certificates_and_padic_tree.pdf}
+\caption{Matched certificate searches and ramified localization. The generic rank-two certificate clears its cutoff by less than the line thickness. On the right, each terminal label records successive residue choices in the parent coordinates.}\label{fig:tree}
+\end{figure}
+\begin{table}[tbp]\centering\small
+\caption{Cleared terminal directions over all directions for each method at \(m=1\). The final column is the maximum adaptive depth. The real-prime cover has a different underlying residue space.}\label{tab:trees}
+\begin{tabular}{lrrrrrrr}\toprule
+Input&\(n\)&\(\GL_2(R),t=1\)&\(\GL_4,t=1\)&\(\GL_4,t=2\)&Adaptive&Real prime&Depth\\\midrule
+\rowsTrees\bottomrule\end{tabular}
+\end{table}
+
+\paragraph{A complete semistability witness.}
+For \(n=4,q=257\), seed 910 has margin \(\M{Margin}\) to four decimals. The adaptive tree at \(m=1\) certifies the leaves \(\text{\M{Paths}}\) in \M{LeafTime} seconds in the archived benchmark. It visits \M{Nodes} nodes with maximum depth \M{Depth} (\cref{fig:tree,tab:trees}). A leaf contains a six-by-six form on \(\bigwedge^2_{\mathcal O_2}U\) at each real place and an exact upper norm comparison. In the generated proof the successful leaves use the zero Plücker perturbation. A positive integer field norm supplies the lower bound. Pulling the metric back along each verified basis change supplies the parent comparison. For every pair on a cyclotomic line with positive integral frame volume, \lean{NTRU_seed910_semistable} proves \(\Nm(\det H)\le \mathrm{lineVolume}_H^2\). This is the rank-two parent semistability inequality in the implementation's volume convention.
+
+The exponent benchmark in \cref{sec:intro} gives \(m_{\rm suff}=\M{MPaper}\) here. For shape \((m,m)\) in rank four, \(R_m=(m+1)(m+2)^2(m+3)/12\). The trace orders are \(12\) and \(\M{BigOrder}\). Counting independent symmetric entries via \(s(s+1)/2\) gives a per-leaf ratio of \(\M{Comp}\). This count compares matrix formats. A complete proof also contains basis changes, norm data, coefficient bit lengths and all terminal certificates. Corollary~25.17 gives a sufficient exponent, so the comparison supplies no lower bound on the shortest witness allowed by that result.
+
+\paragraph{Independent ground truth.}
+Let \(D\) be the smallest integral Gram determinant of a saturated cyclotomic line and \(D_\Lambda=q^{2n}\) that of the parent. The margin in this normalization is \(\log(D^2/D_\Lambda)/(2n)\). To find \(D\), begin with a determinant \(D_0\) attained by an explicit line. Every competitive rank-\(n\) integral lattice contains a nonzero vector of squared length at most \((\gamma_n^nD_0)^{1/n}\), by the Hermite inequality. Enumerate that closed ball exactly, saturate each cyclotomic orbit in parent coordinates, and take the least determinant. For \(n=4,8\) the code uses \(\gamma_4^4=4,\gamma_8^8=256\), integral squared radii and unimodular coordinate checks. It rejects an enumeration reaching its output cap. The sign of the comparison is decided on integers before taking any logarithm.
+
+\begin{table}[tbp]\centering\small
+\caption{Exact line minima and enumeration sizes. \(B\) is the squared radius. Margins are logarithms rounded for display.}\label{tab:truth}
+\begin{tabular}{rrrrrrr}\toprule
+Seed&\(q\)&\(n\)&\(D\)&\(B\)&Enumerated&Margin\\\midrule
+\rowsTruth\bottomrule\end{tabular}
+\end{table}
+
+The negative margins in \cref{tab:truth} explain why seeds 901 and 902 cannot have a complete semistability certificate. Seed 901 has one surviving branch at the depth limit. More than one branch remains for seed 902, so an uncleared branch alone cannot identify its destabilizer. The recovered generators and their residue paths are given in \cref{app:witness}. Seed 1106 has positive margin by exhaustive enumeration. Its field search at the same exponent clears \M{Horizon} at depth \M{MaxDepth}. An accepted determinant comparison for one seed and an exhaustive positive minimum for another are different forms of evidence.
+
+\section{Classical reduction in exterior coordinates}\label{sec:bkz}
+
+Let \(R_m=\rk_{\OO}L_{m,g}\). If a pure line of vectors carries a relative length signal \(e^{-h}\) per input vector, homogeneity gives \(e^{-gmh}\) in the rectangular Weyl module. A reduction with root-Hermite factor \(e^\ell\) in dimension \(s\) incurs an exponential loss of order \(e^{s\ell}\) in the usual budget comparison. Equating log signal with this loss gives \(\ell\) proportional to \(gmh/(R_mN)\) after the lift, compared with \(h/(\delta N)\) in the base. These exponents are an accounting rule for a fixed relative signal and reduction model. They do not give a success probability or an unconditional BKZ lower bound. For \((\delta,g)=(4,2)\), \(R_m\) grows quartically while the useful log signal grows linearly. Even at \(m=1\), where the pure signal is squared, the search must separate it from entangled vectors in \(6N\) coordinates.
+
+\begin{proposition}[Linear shaping cap]\label{prop:cap}
+On the second exterior power of an oriented Euclidean four-space, normalize the Pfaffian quadratic form to the Hodge star \(J\). In metric-whitened coordinates every positive definite scalar perturbation \(I+bJ\) has squared-length inflation strictly less than two in every direction.
+\end{proposition}
+\begin{proof}
+The basis of two-index wedges splits into three complementary pairs. On each pair the star is a signed exchange, with eigenvalues \(+1,-1\). Hence the signature is \((3,3)\) and positivity requires \(-1<b<1\). The largest eigenvalue is \(1+|b|<2\). A decomposable bivector satisfies \(y\wedge y=0\), so its Pfaffian, and therefore the perturbation of its squared length, vanishes. The same bound holds for a sum of place norms by termwise comparison. The cap is on squared norm, corresponding to a length multiplier below \(\sqrt 2\).
+\end{proof}
+
+At real embedding \(v_r\) of the NTRU graph metric, the real coordinates \(1,\zeta\) meet at angle \((2r+1)\pi/(2N)\). Their area is the sine of that angle. There are two complex coordinates. The complex graph basis has determinant of absolute value \(q\) and real Jacobian \(q^2\). Thus
+\[
+       \sqrt{\det H_{v_r}}=q^2\sin^2\!\frac{(2r+1)\pi}{2N}.
+\]
+The action of \(\bigwedge^2 L\) on the wedge pairing multiplies it by \(\det L\). Whitening therefore scales the Pfaffian eigenvalue magnitude by \(1/\sqrt{\det H_{v_r}}\). A single admissible coefficient is limited by the smallest place box. Allowing independent places can enlarge a central box relative to the extreme one by order \(N^2\), since \(\sin(\pi/(2N))\asymp N^{-1}\). The local spectral cap persists. The measured mean last shaping factors are \M{ScalarTau} for scalar and \M{FieldTau} for multi-place BKZ-10 at \(n=64\).
+
+\begin{table}[tbp]\centering\small
+\caption{Exact counts of recovered planted lines under the budgeted reductions. The scalar method used a smaller subset and was only run at the first degree. Rows use target \(\rho\) bins.}\label{tab:rho}
+\begin{tabular}{rrrrrrrr}\toprule
+\(n\)&\(\rho\)&LLL&Scalar 10&Base 10&Multi 10&Base 16&Multi 16\\\midrule
+\rowsRhos\midrule\rowsRecovery\bottomrule\end{tabular}
+\end{table}
+
+\Cref{tab:rho} reports the entire sweep at \(q=\M{RecoveryModulus}\). The target \(\rho=\|(f,g)\|/\sqrt q\) controls the norm of the planted pair. Integer sampling gives slightly different realized values. A recovery requires exact collinearity with the planted cyclotomic line. At equal block size ten, multi-place shaping recovers \M{SmallWedge} against \M{SmallBase} in degree \M{RecoveryLow}. At block size sixteen the ordering reverses. At degree \M{RecoveryHigh} the base dimension is \M{BaseDimension} and the exterior dimension is \M{ExteriorDimension}. The totals become \M{BigBase} and \M{BigWedge}. The two degrees use different norm grids, and methods have different tour and wall-time budgets. These data describe the behavior of the supplied implementations at the recorded settings. They do not establish security estimates for the distributions of a deployed scheme.
+\section{Exterior-line bounds over the integers}\label{sec:exterior}
+
+Here \(U=L\Z^\delta\) for a nonsingular real matrix \(L\), with Gram matrix \(G=L^\top L\). The vector norm in an exterior power is the Euclidean norm in the ordered wedge basis after applying \(\bigwedge^c L\). Write \(p\) for any concave function of the integral rank, \(p(0)=0\), such that
+\begin{equation}\label{eq:majorant}
+  -\tfrac12\log\det(B^\top G B)\le p(r)
+  \quad\text{for every integral \(\delta\)-by-\(r\) frame \(B\) of rank \(r\).}
+\end{equation}
+The canonical polygon satisfies this condition, since saturation only increases degree. This definition explains the quantifiers in the two Lean statements in \cref{app:lean}. In particular a user of either theorem supplies an ambient metric and its polygon bounds. The existence of a support frame for the particular exterior vector is proved inside the theorem.
+
+\subsection{Bivectors in arbitrary dimension}
+
+\begin{lemma}[Integral support]\label{lem:support}
+Every nonzero integral skew matrix \(A\) factors as \(B S B^\top\), where \(B\) is an integral split injection with \(2k\) columns, \(k\ge1\), and \(S\) is a nonsingular integral skew matrix.
+\end{lemma}
+\begin{proof}
+The image of the integer map \(A\) is free since it is a submodule of a finite free module over a PID. Choose image coordinates, yielding a surjection \(D:\Z^\delta\to\Z^r\), and lift a basis to a section \(C\). Then \(DC=I\), \(ACD=A\), and \(AC\) is injective. Transposing and using skew symmetry gives \(D^\top C^\top A=A\). Put \(S=C^\top AC\). We get \(D^\top S=AC\), so \(S\) has trivial kernel over \(\Q\) by clearing denominators. Also \(A=D^\top S D\). Taking determinants in \(S^\top=-S\) gives \(\det S=(-1)^r\det S\), so \(r\) is even and positive. Set \(B=D^\top\), whose integral left inverse is \(C^\top\). This is the factorization in \lean{split_int_matrix_kernel} and \lean{skew_support_factor}. Using the first columns of a primal kernel-splitting basis here would put the support in the wrong coordinate system. Transposing the factorization gives the dual section.
+\end{proof}
+
+\begin{theorem}[Pfaffian exterior-line bound]\label{thm:pf}
+Let \(A\ne0\) represent an integral bivector \(y\) of skew rank \(2k\). For \(\delta\ge2\) and \(p\) satisfying \eqref{eq:majorant},
+\[
+                 -\log\|y\|_{\wedge^2 U}\le p(2)-\tfrac12\log k\le p(2).
+\]
+\end{theorem}
+\begin{proof}
+Take the integral frame from \cref{lem:support} and put \(X=LB\). Choose a square real \(F\) with \(F^\top F=X^\top X\). The latter is positive definite. By cyclicity of trace, the Frobenius squared norms of \(X S X^\top\) and \(M=F S F^\top\) coincide. The bivector norm squared is half this quantity, because its coordinate with indices \(i<j\) occurs twice in the skew matrix. The positive eigenvalues of \(M^\top M\) therefore give
+\[
+ \|y\|^2 = \tfrac12\tr(M^\top M)
+ \ \ge\ k|\det M|^{1/k}
+ \ =\ k\bigl(\det(X^\top X)|\det S|\bigr)^{1/k}.
+\]
+The inequality is the arithmetic--geometric mean inequality on \(2k\) eigenvalues. The nonzero integer \(\det S\) has absolute value at least one. Taking logarithms, applying \eqref{eq:majorant} at \(2k\), and using \(p(2k)\le k p(2)\) proves the claim. The kernel constructs the frame before it invokes the metric inequality in \lean{pfaffian_exterior_slope_unconditional}. The standard orthogonal sum of \(k\) unit coordinate wedges attains the penalty when \(p=0\).
+\end{proof}
+
+\paragraph{Comparison with published slope estimates.}
+Let \(r=\binom{\delta}{2}\). In the integer setting, any rank-\(t\) sublattice \(Y\) contains a line of length at most \(\sqrt t\,\vol(Y)^{1/t}\) by the Euclidean Hermite bound. Thus \(\mu_{\max}(\bigwedge^2U)\le d_{\wedge^2U}(1)+\frac12\log r\le p_U(2)+\frac12\log r\). Since \(p_U(2)\le2\mu_{\max}(U)\), this saves \(\frac12\log2\) against the upper term \(\frac12\log(\delta(\delta-1))\) in Gaudron--Rémond's Théorème~7.1 in this specialization \cite{GR13}. Zhang's comparison between successive minima and slopes is the adelic background to this estimate \cite{Zha95,GR13}. The Euclidean Hermite estimate suffices for the rational-line statement just proved. An absolute-minimum bound over all finite extensions would require controlling lines over those extensions as well.
+
+For integral forms over \(\Z\), the transference statement of Paper~1, Proposition~25.4, gives an upper log operator norm \(2d_M(1)+\log(4r^3)\) for \(M\) of rank \(r\). Inserting \cref{thm:pf} for \(M=\bigwedge^2 U\) removes the extra \(\log d(\omega_2)\) in the \(N=1\) specialization of Theorem~25.1(b). The dual exterior power follows under the usual determinant twist. These deductions use published transference. The Lean theorem proves the exterior-line inequality. Coulangeon's results on tensor products and isodual lattices provide further low-rank comparisons \cite{Cou00,Cou23}.
+
+\subsection{Trivectors in dimension six}
+
+Fix an oriented orthonormal coordinate frame \(e_0,\ldots,e_5\) and its volume vector. For \(\omega=\sum_{|I|=3}w_I e_I\), put \(D_{i,J}=(\iota_{e^i}\omega)_J\) on increasing pairs \(J\). Define the covector operator \(K\) by
+\[
+ K_{ji}\,\mathrm{vol}
+     = e_j\wedge(\iota_{e^i}\omega)\wedge\omega,\qquad
+ \lambda=(K^2)_{00},\qquad s=\sum_I w_I^2 .
+\]
+These are the integer coordinates of Hitchin's construction \cite{Hit00}. The distinction between the covector operator and its transpose matters when changing the lattice embedding.
+
+\begin{lemma}[Quartic identities]\label{lem:hitchin}
+One has \(\tr K=0\), \(K^2=\lambda I\), and
+\begin{equation}\label{eq:hitchinsos}
+ \tfrac32 s^2-\|K\|_F^2=\bigl\|DD^\top-\tfrac{s}{2}I\bigr\|_F^2 .
+\end{equation}
+For integral \(\omega\), the off-diagonal entries of \(K\) are even and \(\lambda\equiv K_{00}^2\bmod 4\). For \(v=(\bigwedge^3 L)\omega\), \(L^\top K(v)=(\det L)K(\omega)L^\top\).
+\end{lemma}
+\begin{proof}
+For clarity, the finite coefficient calculation in \eqref{eq:hitchinsos} can be performed without approximating a Gram matrix. Extend \(w_{abc}\) to an alternating array (zero on repeated indices). For \(J=(a,b)\) let \(D_{i,J}=w_{iab}\). Compute \(K_{ji}\) by summing
+\(\operatorname{sgn}(j,a,b,c,d,e)\,w_{iab}w_{cde}\) over \(a<b,\ c<d<e\), with zero sign on repeated indices. Insert these two arrays in
+\[
+ 3s^2-2\sum_{i,j}K_{ij}^2
+       -2\sum_{i,j}\left(\sum_{a<b}w_{iab}w_{jab}
+                          -\tfrac12s\,\mathbf1_{i=j}\right)^2.
+\]
+Each coefficient of this homogeneous quartic is zero. An explicit coefficient check is to collect products by the sorted four-tuple of triple indices, distributing the two quadratic factors and adding their signed coefficients. The exact expansion is checked by polynomial normalization in \lean{hitchin_sos}, over the unrestricted twenty variables. Applying the same expansion to the diagonal differences and off-diagonal entries of \(K^2\) gives \lean{hitchin_sq_scalar}. Summing the diagonal gives \lean{hitchin_trace_zero}. The right side of \eqref{eq:hitchinsos} uses \M{Squares} distinct squares, six with weight one and fifteen with weight two. This supplies a rational SOS certificate for all inputs.
+
+For \(i\ne j\), the contributing terms in \(K_{ji}\) pair with the same sign by exchanging the two factors containing the repeated contraction index. The explicit integer array gives \lean{hitchin_offdiag_even}. In \((K^2)_{00}\), every remaining product \(K_{0i}K_{i0}\) is divisible by four. Thus \(\lambda<0\) implies \(\lambda\le-3\). Finally the contraction is natural under the dual map on covectors, and the top wedge transforms by \(\det L\). Applying these rules to the defining top-wedge pairing gives the displayed covariance, in the implemented convention (\lean{hitchinK_equivariance}). Squaring gives \(\lambda(v)=(\det L)^2\lambda(\omega)\).
+\end{proof}
+
+\begin{theorem}[Hitchin exterior-line bound]\label{thm:hit}
+For every nonzero \(\omega\in\bigwedge^3\Z^6\) and every nonsingular real \(L\), the same polygon data \eqref{eq:majorant} give \(-\log\|(\bigwedge^3 L)\omega\|\le p(3)\).
+\end{theorem}
+\begin{proof}
+Write \(V=|\det L|\), \(v=(\bigwedge^3 L)\omega\), \(s=\|v\|^2>0\). The three cases below exhaust the integral inputs.
+
+\emph{Nonzero discriminant.} Applying \(2|ab|\le a^2+b^2\) to the entries of \(K(v)\) bounds \(|\tr(K(v)^2)|\le\|K(v)\|_F^2\). By \cref{lem:hitchin} this gives \(6V^2|\lambda(\omega)|\le\frac32s^2\). Integrality gives \(s\ge2V|\lambda(\omega)|^{1/2}\). Now \(-\log V\le p(6)\le2p(3)\), so the degree is at most \(p(3)-\frac12\log2-\frac14\log|\lambda(\omega)|\). The formal stable metric estimate is \lean{hitchin_stable_metric}.
+
+\emph{Zero operator.} If \(K=0\), then \((\iota_\alpha\omega)\wedge\omega=0\) for all covectors \(\alpha\). Contract by \(\alpha\) to see \((\iota_\alpha\omega)\wedge(\iota_\alpha\omega)=0\). Polarization in characteristic zero gives vanishing of the mixed term, since two-vectors commute under the wedge. Contracting the first identity by another covector \(\beta\) now gives \((\iota_\beta\iota_\alpha\omega)\wedge\omega=0\). Choose a nonzero coordinate \(w_{ijk}\). The three double contractions in those coordinates project to three independent vectors on the \(ijk\)-plane. In a rational basis starting with those vectors, the three wedge vanishings force \(\omega\) to be a multiple of their top wedge. The intersection of that rational plane with \(\Z^6\) is saturated and split. If \(B\) is its primitive frame, \(\omega=b\bigwedge^3 B\) with \(b\in\Z\setminus\{0\}\), by applying an integral retraction to the three indices. The Cauchy--Binet formula gives \(s=b^2\det(B^\top G B)\), hence the result. Lean constructs this frame using the nonzero-coordinate charts in \lean{zero_hitchin_integral_support}.
+
+\emph{Nonzero nilpotent operator.} Suppose \(K\ne0,\lambda=0\). For the diagonal, use \(K_{ii}^2\equiv(K^2)_{ii}=0\bmod 4\). All entries of \(K\) are therefore even. Set \(J=K^\top/2\), a nonzero integer endomorphism of rank \(r\). Let \(M=LJL^{-1}\). Covariance gives \(K(v)^\top=2\det(L)M\). The SOS implies \(V^2t\le s^2\) for \(t=\tr(M^\top M)\).
+
+To see why an integral operator controls the slope, take coordinates \(D\) on its image as in \cref{lem:support} and a section \(C\). Let \(F\) be an integral basis of its kernel. Here \(J=JCD\), and the columns of \([C,F]\) form a unimodular basis. Put \(X=LJC,\ Y=LF,\ Z=(DL^{-1})^\top\), so \(M=XZ^\top\). Write \(V_A=\det(A^\top A)^{1/2}\) for frame volume. The columns of \(Z\) annihilate \(Y\) and pair as the identity with \(LC\). Projecting \(LC\) onto \(Y^\perp\) and using the Gram determinant in this split basis gives \(V_Z=V_Y/V\). The product of the \(r\) positive squared singular values of \(XZ^\top\) is \(V_X^2V_Z^2\), by factoring each full frame into an orthonormal frame times a square matrix. Their sum is \(t\), whence \(t^r\ge V_X^2V_Z^2\). It follows that
+\[
+                  s^r\ge V^{r-1}V_XV_Y .
+\]
+The three primal frames in this formula have integral coordinates before applying \(L\). Taking negative logarithms and using \eqref{eq:majorant} gives \(-r\log s\le (r-1)p(6)+p(r)+p(6-r)\le2rp(3)\) by concavity. This proves \lean{hitchin_exterior_slope_unconditional} for the singular case without assuming an adapted orbit presentation.
+\end{proof}
+
+\begin{table}[tbp]\centering\small
+\caption{Maximal observed nondecomposable gaps in the \M{OrbitRuns}-start trivector audit and discriminants of attaining samples. For the negative-stable row, \cref{lem:hitchin} gives the uniform stable inequality in terms of \(\lambda\).}\label{tab:orbits}
+\begin{tabular}{lrr}\toprule Type&Observed log gap&\(\lambda\)\\\midrule
+\rowsOrbits\bottomrule\end{tabular}
+\end{table}
+The rank-five adapted form \(u\wedge\beta\) gives the rank-four skew estimate on the quotient perpendicular to \(u\). If the supporting line has length \(l\) and the quotient four-frame volume is \(V_4\), then \(\|\omega\|^2\ge2l^2 V_4\) by the bivector estimate. Consequently its degree is at most \(\frac12(p(1)+p(5))-\frac12\log2\le p(3)-\frac12\log2\). In the full-support nilpotent normal form the mixed three-by-three tensor in \(\bigwedge^2 H_3\otimes(U/H_3)\) has nonzero integral determinant. If the primitive \(H_3\) has volume \(V_H\), the induced \(\bigwedge^2\) frame has determinant of absolute value \(V_H^2\) and the quotient frame has volume \(V/V_H\). The transformed mixed block thus has absolute determinant at least \(V_H V\). Its Euclidean squared norm is at least \(3(V_H V)^{2/3}\) by AM--GM and is a lower bound for the squared norm of the full trivector by orthogonal projection. This yields \(p(3)-\frac12\log3\) from \(p(6)\le2p(3)\). These refined estimates apply to the adapted forms. The integral-operator proof covers every input directly. For a negative stable sample with \(\lambda=-4\) the stable bound is \(p(3)-\log2\). The congruence permits \(-3\), so the recorded \(-\log2\) maximum cannot be promoted to a uniform negative-orbit ceiling on the strength of the sample. \Cref{tab:orbits} keeps the orbit data separate.
+
+\subsection{The best line can miss the polygon}
+
+Consider \(U=\Z^2\perp A_2\perp2\Z^2\), where \(A_2\) has Gram block \(\left(\begin{smallmatrix}2&1\\1&2\end{smallmatrix}\right)\). The last two orthogonal vectors have squared length four. The two trivectors \(e_{012},e_{013}\) span a copy of \(A_2\). Its determinant is three and its slope is \(-\log3/4\) (\lean{rank_two_attains_chord}). Every exterior integral line has squared length at least two, as one sees by decomposing it by multidegree in the three orthogonal summands. The component with both unit directions has the positive even norm of \(A_2\) or a vector of squared length at least four. All other nonzero components have norm squared at least three, by the \(A_2\) determinant or by the factor four. Each of \(e_{012}\) and \(e_{013}\) attains two.
+
+Here is also an upper bound for every exterior sublattice. The real eigenvalues of the base Gram are \(1,1,1,3,4,4\). The compound eigenvalues in the third exterior power are their triple products. The least is one with multiplicity one, and every other eigenvalue is at least three. In any integral rank-\(r\) exterior frame, Cauchy--Binet gives an ordinary Euclidean Gram determinant at least one (a nonzero integral minor contributes at least one). Diagonalizing the metric then gives a metric Gram determinant at least \(3^{r-1}\). For \(r\ge2\), \(r-1\ge r/2\), so the slope is at most \(-\log3/4\). For \(r=1\) use the sharper line minimum above.
+
+For the parent polygon, the rank-two unit block has degree zero and the first four basis directions have degree \(-\log3/2\). Their chord gives \(p_U(3)\ge-\log3/4\). Conversely the concave majorant that is zero up to rank two and has slope \(-\log3/4\) thereafter bounds every integral frame. For ranks four through six, the products of the smallest base eigenvalues are \(3,12,48\), respectively. At rank three use Cauchy--Binet to identify an integral frame volume squared with the squared length of an integral trivector and apply the line minimum two. These bounds establish the asserted majorant. We obtain the strict separation
+\begin{equation}\label{eq:separation}
+ d_{\wedge^3 U}(1)=-\tfrac12\log2
+       <\mu_{\max}(\wedge^3U)=p_U(3)=-\tfrac14\log3 .
+\end{equation}
+In \lean{maximal_exterior_slope_eq_polygon} the extreme values are an actual supremum of sublattice slopes and the value of the least majorant. The example corrects a possible equality interpretation of the upper bounds at a nonvertex.
+
+\subsection{Tests beyond rank one}
+
+Tensor-product semistability and its exterior analogues ask about sublattices of every rank \cite{BC13,Andre}. In \cref{fig:bkz} the samples range from skew-rank-six bivectors (with sharp gap \(-\log3/2\)) to higher-rank exterior sublattices, Fano-plane trivectors in rank seven and anti-aligned two-place metrics. The latter can look ill-conditioned at each embedding, yet contribute moderate products of covolumes. The searches use floating-point proposals and rationalized metrics, then test candidate determinant inequalities by exact arithmetic. A logarithm rounded for display can have floating residue at zero even when the exact inequality reports no violation.
+
+\begin{figure}[tbp]\centering
+\includegraphics[width=\linewidth]{figures/fig3_exterior_bkz_and_arakelov.pdf}
+\caption{Planted-line recovery and exterior or tensor audits. Upper panels use their own sampled norm grids. Lower left gives orbit maxima and the two values in \eqref{eq:separation}. Lower right shows the retained witness records (open circles) and full reported maxima (filled). The log-gap axis is linear near zero. Retained records do not constitute a sample distribution over all starts.}\label{fig:bkz}
+\end{figure}
+\begin{table}[tbp]\centering\small
+\caption{Higher-rank searches. Exact-audit counts can be smaller than the number of starts. The final column counts retained witness records. All six ledgers report zero counterexamples.}\label{tab:hunts}
+\begin{tabular}{lrrrr}\toprule
+Space or family&Starts&Audited&Max log gap&Retained\\\midrule
+\rowsHunts\bottomrule\end{tabular}
+\end{table}
+
+The joint tensor campaign includes both \(3\otimes3\) and \(4\otimes4\). The two-place tensor campaign concerns \(3\otimes_{\mathcal O_2}3\). The degree-six exterior-cube search includes Lagrangian candidates, and the degree-seven search includes the octonion calibration. Equality occurs on orthogonal controls. The absence of a violating rational witness in these searches supports no universal statement about higher-rank exterior or tensor semistability. \Cref{tab:hunts} reports the exact-audit subsets separately from search starts so that a retained shortlist cannot be mistaken for an exhaustive enumeration.
+
+\section{The formal library and its audit}\label{sec:lean}
+
+The mathematical dependencies follow the verification problem. The signed-square identity and trace congruence reduce real positivity to exact finite arithmetic. Weak duality converts the local inequality into a degree bound. The filtration layer provides polygon and index implications. The exterior proofs use separate modules for PID sections, compound matrices, coordinate charts and operator volumes. The seed-specific proof imports the concrete quadratic arithmetic and the ramified covering theorem before assembling the leaves.
+
+\paragraph{Certificate compilation.}
+The exporter emits rational inputs, integer congruences, quadratic coefficients, basis changes and their inverses as Lean definitions. A leaf derives positive definiteness of its integral form, Loewner domination and a norm bound on its field multiplier. Over \(\mathcal O_2=\Z[\sqrt2]\) the normalized trace of a coefficient \(a+b\sqrt2\) has the two-by-two rational block \(\left(\begin{smallmatrix}a&2b\\2b&2a\end{smallmatrix}\right)\). This is \cref{prop:trace} in the chosen basis. In the seed-910 theorem Lean additionally checks that the reduced metric is the pullback of the parent metric, that the covered vectors lie on a common cyclotomic line, and that division of imprimitive frames descends. The \M{References} reference certificates in \cref{tab:families} check concrete local forms and exact norm comparisons. General product-formula/index laws beyond the concrete quadratic-field cases remain explicit interfaces.
+
+\paragraph{Polynomial verification.}
+The module \repofile{lean/DeGalaxify/PolynomialCheck.lean} interprets symbolic integer expressions in a commutative ring. Its normalization theorem relates the evaluation of a sparse polynomial to that of the input expression. Matching normalized coefficient lists thus proves identities for arbitrary coefficients. Other identities, including the quartic SOS, use Lean's ring normalization directly. The calculation in the kernel does not depend on successful rounding of a numerical SDP. The serialized generated modules bound peak memory during elaboration.
+
+\begin{table}[tbp]\centering\small
+\caption{Archived four-command verification on the Apple M4 Pro with cached dependencies. RSS is sampled aggregate process-tree memory in decimal MB.}\label{tab:gate}
+\begin{tabular}{lrrr}\toprule
+Command stage&Seconds&Peak RSS (MB)&Exit code\\\midrule
+\rowsGate\midrule Total/peak&\M{Gate}&\M{RSS}&0\\\bottomrule\end{tabular}
+\end{table}
+
+\begin{table}[tbp]\centering\small
+\caption{Transitive axiom dependencies. Each row counts declarations with exactly the listed dependencies. Private and automatically generated constants enter the kernel column.}\label{tab:axioms}
+\begin{tabular}{lrr}\toprule
+Dependencies&Named&Kernel\\\midrule
+\rowsAxioms\midrule Total&\M{Named}&\M{Kernel}\\\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Trust boundary.}
+The source audit traverses the project modules and requests transitive axiom dependencies for each named declaration. The kernel pass imports all project modules and enumerates every project constant, including private and generated declarations. It rejects unsafe declarations and any dependency outside \(\{\texttt{propext},\texttt{Classical.choice},\texttt{Quot.sound}\}\). \Cref{tab:axioms} gives the exact dependencies of the \M{Named} named declarations and \M{Kernel} kernel declarations. The recorded build has zero warnings, proof placeholders and custom axioms. The exporter, plotting scripts, running times, and external publications are outside this proof boundary. \Cref{tab:gate} reports the measured run together with \M{Tests} passing Python tests on Python \M{Python}. The Lean and Mathlib release is \M{Tag}. The full Mathlib revision is recorded in \cref{app:lean}.
+
+\section{Conclusion and open directions}\label{sec:conclusion}
+
+A field multiplier changes what is charged for imbalance across real places. A ramified tree changes which directions a single integral form must control. Their combination produces a complete exponent-one semistability witness on one random module where the first-level checks all failed. The exact determinant comparison for seed 1106 gives a positive margin and an independent test for future refinements of the field search.
+
+On the geometric side, the integral support and integral-operator arguments bound all lines of the stated exterior powers. Extending the arguments to general rings of integers requires handling projective coefficients, ideal norms and all archimedean places simultaneously. Higher-rank sublattices bring the additional difficulty visible in \eqref{eq:separation}. On the algorithmic side the degree growth of a Weyl representation can outpace the gain in log signal even with field-valued shaping. Uniform polynomial time for the rank-two oracle and a replacement for high-exponent quantum sampling remain separate research problems.
+
+\appendix
+\section{Certificate data and verification commands}\label{app:witness}
+
+\begin{table}[H]\centering\small
+\caption{Wall seconds for every ramified comparison in \cref{tab:trees}. The last column counts all nodes visited by the adaptive tree, including its terminal nodes.}\label{tab:times}
+\begin{tabular}{lrrrrrrr}\toprule
+Input&\(n\)&\(\GL_2,t=1\)&\(\GL_4,t=1\)&\(\GL_4,t=2\)&Adaptive&Real prime&Visited\\\midrule
+\rowsTreeTimes\bottomrule\end{tabular}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{Exact witnesses from the independent enumeration, in parent \(R^2\) coordinates. Coefficients in each tuple are in increasing powers of \(\zeta\). The last column is obtained by exact residue division down the tree.}\label{tab:generators}
+\begin{tabular}{rllr}\toprule Seed&First component&Second component&Surviving path\\\midrule
+\rowsGenerators\bottomrule\end{tabular}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{Seed-910 leaf inequalities. For the exact rational tested bound \(b\), the entry is \(j=\lceil1000b\rceil\), so \(b\le j/1000\le1\). These outward-rounded values can be compared directly with the full fractions in the ledger.}\label{tab:leaves}
+\begin{tabular}{lrr}\toprule Path&Depth&\(j\)\\\midrule
+\rowsLeaves\bottomrule\end{tabular}
+\end{table}
+
+Each generator in \cref{tab:generators} spans a line whose saturated orbit has the determinant in \cref{tab:truth}. To verify its branch, reduce each polynomial at \(\zeta=1\) modulo two. At a diagonal branch subtract the primitive first component from the second, then divide the latter exactly by \(1-\zeta\). Repeating gives the indicated path. A failure of synthesis can therefore be separated from an actual counterexample even when several prefixes remain uncleared. The positive example in \cref{tab:leaves} uses a finite prefix-free cover. Each path of length \(t\) represents measure \(1/(3\cdot2^{t-1})\) among primitive directions.
+
+\begin{table}[H]\centering\small
+\caption{Reference certificates over the two real places. The inequality refers to the stored exact rational norm ratio for the corresponding exported test. The three rows in each modification family are separate certificates.}\label{tab:families}
+\begin{tabular}{lrrrrrr}\toprule Family&\(N\)&\(\delta\)&\(g\)&\(m\)&\(R_m\)&Ratio\\\midrule
+\rowsFamilies\bottomrule\end{tabular}
+\end{table}
+
+\section{Source statements and reproduction}\label{app:lean}
+
+Below are the source statements of the two exterior theorems and the concrete NTRU theorem, with mathematical glyphs typeset for print. The degree of a trivector is minus one half the logarithm of its squared norm. A frame of positive volume on a common cyclotomic line is the input to the last theorem. Its conclusion is an inequality of exact arithmetic quantities.
+
+\medskip\noindent\begin{minipage}{\linewidth}\sigPfaffian\end{minipage}\par
+\medskip\noindent\begin{minipage}{\linewidth}\sigHitchin\end{minipage}\par
+\medskip\noindent\begin{minipage}{\linewidth}\sigSeed\end{minipage}\par
+
+\paragraph{Reproduction.}
+Install the package with its paper extra and fetch the pinned Mathlib object cache with \texttt{lake exe cache get} in the Lean project. From the repository root execute the following commands with \texttt{LEAN\_NUM\_THREADS=8}.
+\begin{Verbatim}[fontsize=\small]
+python -m degalaxify.lean_export
+(cd lean && lake build)
+python -m pytest -q
+python scripts/audit_lean.py
+python scripts/build_paper_artifacts.py --check
+\end{Verbatim}
+The Mathlib commit is \texttt{\M{Commit}}. The independent axiom ledger and exact frontier bounds are in \repofile{results/lean_metrics.json}. The source of the seed certificate is \repofile{lean/DeGalaxify/VerifiedInstances.lean}. Campaign input and output conventions are documented in the root \repofile{README.md}. The plotting routine groups records by method, degree, seed and exponent before computing ratios. The check also recomputes the Gaussian counts, verifies residue paths, and matches cited theorem names to their declarations. Rendered logarithms are for interpretation. A reader verifying a pass/fail decision should use the integer or rational test attached to that decision.
+
+\bibliographystyle{plain}
+\begingroup\small
+\bibliography{references}
+\endgroup
+\end{document}
